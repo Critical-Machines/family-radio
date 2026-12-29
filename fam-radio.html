@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>family–1</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--body:#d9d9d6;--key:#f4f4f1;--orange:#ff5a1f;--blue:#1877f2;--green:#12a86b}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;color:var(--ink);font:15px Arial,Helvetica,sans-serif;background:var(--body);text-transform:lowercase}
+h1,h2{font-family:Arial,Helvetica,sans-serif;font-weight:300;letter-spacing:-.04em;margin:0}
+h1{font-size:2.3rem}h2{font-size:1.5rem;margin-bottom:12px}
+header,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.row{justify-content:flex-start;margin-top:10px}
+.box{background:var(--key);border:1px solid #999;border-radius:6px;padding:16px}
+input,textarea,button,.btn{font:inherit;color:var(--ink);border:1px solid var(--ink);border-radius:4px;padding:10px 14px;background:#fff}
+input,textarea{text-transform:none}
+textarea{width:100%;min-height:70px}
+button,.btn{cursor:pointer;text-transform:lowercase;background:var(--key);box-shadow:0 3px 0 var(--ink)}
+button:active,.btn:active{transform:translateY(3px);box-shadow:none}
+#login button,#addNote,#send button,#save{background:var(--orange)}
+:focus-visible,.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.file{position:absolute;opacity:0;width:1px}
+#login{max-width:340px;margin:12vh auto;display:grid;gap:12px}
+#login::before{content:"";height:28px;background:radial-gradient(circle 13px at 14px 14px,var(--blue) 98%,#0000) 0 0/25% 100%}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px;align-items:start}
+.note{padding:12px;background:var(--key);border:1px solid #999;border-top:8px solid var(--orange);border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap;text-transform:none}
+.note:nth-child(4n+2){border-top-color:var(--blue)}
+.note:nth-child(4n+3){border-top-color:var(--green)}
+.note:nth-child(4n){border-top-color:var(--ink)}
+.note img{width:100%;display:block;margin-bottom:8px}
+small{display:block;font-size:.72rem;margin-top:8px;color:#555;text-transform:lowercase}
+.x{font-size:.72rem;padding:0 8px;box-shadow:none}
+#chat{height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--chat,#111);border-radius:4px;padding:10px;text-transform:none}
+.msg{background:#fff;color:#111;border-radius:6px;padding:6px 8px;margin-bottom:8px}
+.msg small{color:#555}
+.note h3{margin:0 0 6px;font:700 1.05rem Arial,Helvetica,sans-serif}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px;margin-top:8px}
+.pics img{aspect-ratio:1;object-fit:cover;margin:0;cursor:pointer}
+#thumbs img{width:64px;height:64px;object-fit:cover}
+.note{cursor:pointer;max-height:320px;overflow:hidden}
+.note .x{display:none}
+dialog{width:min(640px,94vw);max-height:90vh;border:1px solid #111;border-radius:6px;padding:16px;background:var(--key);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+dialog::backdrop{background:#000a}
+dialog img{width:100%;display:block;margin-top:8px;cursor:pointer}
+#term,#term input,#log,#log+form,.term{font-family:"IBM Plex Mono",monospace}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<form id="login" class="box">
+  <h1>family–1</h1>
+  <input id="user" placeholder="name" autocomplete="username" autocapitalize="none" required>
+  <input id="pass" type="password" placeholder="passcode" autocomplete="current-password" required>
+  <button>power on</button>
+  <div id="err" role="alert"></div>
+</form>
+
+<div id="app" hidden>
+<header><h1>family–1</h1><button id="out">power off</button></header>
+<main>
+<section>
+  <div class="box">
+    <input id="title" maxlength="80" placeholder="page title" style="width:100%;margin-bottom:8px">
+    <textarea id="text" maxlength="4800" placeholder="notes, lists, addresses, plans…"></textarea>
+    <div id="thumbs" class="row"></div>
+    <div class="row">
+      <label class="btn">add photos<input class="file" id="photo" type="file" accept="image/*" multiple></label>
+      <button id="addNote">save page</button>
+      <button id="cancel" hidden>cancel</button>
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+  <div id="board"></div>
+</section>
+<aside class="box">
+  <h2>channel 2: chat</h2>
+  <div id="chat"></div>
+  <form id="send" class="row"><input id="msg" maxlength="500" placeholder="message" required style="flex:1;min-width:0"><button>send</button></form>
+</aside>
+</main>
+<section class="box term" style="margin-top:16px;background:#111;color:#3dff8b;text-transform:none">
+  <div>family-1 terminal. type <b>help</b></div>
+  <div id="log" role="log" style="max-height:200px;overflow:auto;white-space:pre-wrap"></div>
+  <form id="term" class="row">&gt; <input id="cmd" aria-label="command line" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" style="flex:1;min-width:0;background:#000;color:#3dff8b"></form>
+</section>
+</div>
+
+
+<dialog id="viewer"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== Paste your two values from Supabase here =====
+const URL_ = "";
+const KEY = "";   // the "anon" / "publishable" key ONLY, never the secret one
+// ====================================================
+const DOMAIN = "@family.example";
+const $ = id => document.getElementById(id);
+const demo = !URL_ || !KEY;
+const db = demo ? null : supabase.createClient(URL_, KEY);
+let me, names = {}, posts = [], seen = "", urls = {};
+
+const check = r => { if (r.error) throw r.error; return r.data; };
+const run = async fn => {
+  try { $("status").textContent = "Working…"; await fn(); $("status").textContent = ""; }
+  catch (e) { $("status").textContent = "That didn't work: " + e.message; }
+};
+
+const pics = p => p.image ? JSON.parse(p.image) : [];
+const src = path => demo ? path : urls[path];
+let draft = [], editing = null;
+
+async function load() {
+  if (!demo) {
+    const get = async (kind, n) => check(await db.from("posts").select("*").eq("kind", kind).order("id", {ascending:false}).limit(n));
+    const rows = [...await get("note", 200), ...await get("chat", 100)];
+    const need = rows.flatMap(pics).filter(x => !urls[x]);
+    if (need.length) check(await db.storage.from("family").createSignedUrls(need, 86400))
+      .forEach(u => urls[u.path] = u.signedUrl);
+    posts = rows;
+  }
+  const sig = JSON.stringify(posts);
+  if (sig !== seen) { seen = sig; render(); }
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function button(label, fn) {
+  const b = el("button", label, "x"); b.type = "button"; b.onclick = fn; return b;
+}
+
+function card(p, cls) {
+  const d = el("div", "", cls);
+  if (p.kind === "note") {
+    const [title, ...rest] = p.body.split("\n");
+    d.append(el("h3", title || "untitled"), rest.join("\n"));
+    const g = el("div", "", "pics");
+    pics(p).forEach(path => {
+      const i = new Image(); i.src = src(path); i.alt = title || "family photo";
+      if (cls === "view") i.onclick = () => window.open(i.src);
+      g.append(i);
+    });
+    d.append(g);
+  } else d.append(p.body);
+  const s = el("small", (names[p.author] || "someone") + ", " + new Date(p.created_at).toLocaleDateString([], {month:"short", day:"numeric"}) + " ");
+  if (p.author === me) {
+    if (p.kind === "note") s.append(button("edit", () => edit(p)), " ");
+    s.append(button("delete", () => { if (confirm("Delete this for good?")) run(() => remove(p)); }));
+  }
+  d.append(s);
+  return d;
+}
+
+function view(p) {
+  const close = button("close", () => $("viewer").close());
+  const body = card(p, "view");
+  body.querySelectorAll("button").forEach(b => b.addEventListener("click", () => $("viewer").close()));
+  $("viewer").replaceChildren(close, body);
+  $("viewer").showModal();
+}
+
+function render() {
+  $("board").replaceChildren(...posts.filter(p => p.kind === "note").map(p => {
+    const c = card(p, "note");
+    c.tabIndex = 0; c.setAttribute("role", "button");
+    c.onclick = () => view(p);
+    c.onkeydown = e => { if (e.key === "Enter") view(p); };
+    return c;
+  }));
+  if (!$("board").children.length) $("board").textContent = "memory empty. add the first page.";
+  $("chat").replaceChildren(...posts.filter(p => p.kind === "chat").reverse().map(p => card(p, "msg")));
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+function thumbs() {
+  $("thumbs").replaceChildren(...draft.map(x => {
+    const w = el("span"), i = new Image();
+    i.src = x.blob ? x.preview : src(x.path); i.alt = "photo to save";
+    w.append(i, button("✕", () => { draft = draft.filter(y => y !== x); thumbs(); }));
+    return w;
+  }));
+}
+function reset() {
+  editing = null; draft = []; $("title").value = $("text").value = "";
+  $("cancel").hidden = true; thumbs();
+}
+function edit(p) {
+  reset(); editing = p;
+  const [title, ...rest] = p.body.split("\n");
+  $("title").value = title; $("text").value = rest.join("\n");
+  draft = pics(p).map(path => ({path}));
+  $("cancel").hidden = false; thumbs(); $("title").focus();
+}
+
+async function insert(row) {
+  if (demo) posts.unshift({id: Date.now(), author: me, created_at: new Date(), ...row});
+  else check(await db.from("posts").insert(row));
+}
+
+async function savePage() {
+  const title = $("title").value.trim(), text = $("text").value.trim();
+  if (!title && !text && !draft.length) return;
+  for (const x of draft) if (!x.path) {
+    const path = demo ? x.preview : me + "/" + crypto.randomUUID();
+    if (!demo) check(await db.storage.from("family").upload(path, x.blob, {contentType: x.blob.type}));
+    x.path = path;
+  }
+  const row = {kind: "note", body: title + "\n" + text, image: JSON.stringify(draft.map(x => x.path))};
+  if (!editing) await insert(row);
+  else {
+    const gone = pics(editing).filter(path => !draft.some(x => x.path === path));
+    if (demo) Object.assign(editing, row);
+    else {
+      check(await db.from("posts").update(row).eq("id", editing.id).select().single());
+      if (gone.length) check(await db.storage.from("family").remove(gone));
+    }
+  }
+  reset(); await load();
+}
+
+async function remove(p) {
+  if (demo) posts = posts.filter(q => q !== p);
+  else {
+    check(await db.from("posts").delete().eq("id", p.id));
+    if (pics(p).length) check(await db.storage.from("family").remove(pics(p)));
+  }
+  if (editing && editing.id === p.id) reset();
+  await load();
+}
+
+async function enter(id) {
+  me = id;
+  if (demo) names = {[id]: $("user").value || "You"};
+  else check(await db.from("members").select("*")).forEach(m => names[m.id] = m.name);
+  $("login").hidden = true; $("app").hidden = false;
+  seen = null; await load();
+  if (!demo) setInterval(() => load().catch(() => {}), 8000);
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    if (demo) return await enter("demo");
+    const d = check(await db.auth.signInWithPassword({email: $("user").value.trim().toLowerCase() + DOMAIN, password: $("pass").value}));
+    await enter(d.user.id);
+  } catch (x) { $("err").textContent = "Couldn't log in. Check your name and passcode."; }
+};
+$("out").onclick = async () => { if (db) await db.auth.signOut(); location.reload(); };
+
+$("addNote").onclick = () => run(savePage);
+$("cancel").onclick = reset;
+$("send").onsubmit = e => {
+  e.preventDefault();
+  run(async () => { await insert({kind: "chat", body: $("msg").value.trim()}); $("msg").value = ""; await load(); });
+};
+// Redrawing through a canvas shrinks photos and strips location data
+$("photo").onchange = e => run(async () => {
+  for (const f of e.target.files) {
+    if (draft.length >= 6) throw new Error("6 photos per page");
+    const img = await createImageBitmap(f).catch(() => { throw new Error("try a JPG or PNG photo"); });
+    const s = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = img.width * s; c.height = img.height * s;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+    draft.push({blob, preview: window.URL.createObjectURL(blob)}); thumbs();
+  }
+  e.target.value = "";
+});
+
+if (demo) $("err").textContent = "Preview mode: type anything to look around. Nothing is saved.";
+else db.auth.getSession().then(({data}) => data.session && enter(data.session.user.id));
+</script>
+<script>
+// The terminal only understands these words. It never runs what you type as code.
+(() => {
+  const colors = {background:"--body", buttons:"--orange", boxes:"--key", text:"--ink", chatbox:"--chat"};
+  const words = {
+    site: t => { document.title = t; document.querySelectorAll("h1").forEach(e => e.textContent = t); },
+    chat: t => document.querySelector("aside h2").textContent = t,
+    send: t => document.querySelector("#send button").textContent = t
+  };
+  const log = document.getElementById("log"), input = document.getElementById("cmd");
+  let saved = {};
+  const print = t => { log.append(t + "\n"); log.scrollTop = log.scrollHeight; };
+  function set(name, value) {
+    if (Object.hasOwn(colors, name)) {
+      if (!CSS.supports("color", value)) return "error: I don't know the color " + value;
+      document.documentElement.style.setProperty(colors[name], value);
+    } else if (Object.hasOwn(words, name)) words[name](value);
+    else return "error: unknown name. type help";
+    saved[name] = value;
+    return "ok ✓";
+  }
+  try { saved = JSON.parse(localStorage.getItem("look")) || {}; Object.entries(saved).forEach(([n, v]) => set(n, v)); } catch (e) {}
+  document.getElementById("term").onsubmit = e => {
+    e.preventDefault();
+    const line = input.value.trim(); input.value = ""; if (!line) return;
+    print("> " + line);
+    const m = line.match(/^(\w+)\s*=\s*["']?(.*?)["']?;?$/);
+    if (line === "help") print('change a color:  background = navy\n  (also: buttons, boxes, text, chatbox)\nchange words:    site = "spy base"\n  (also: chat, send)\nstart over:      reset');
+    else if (line === "reset") { try { localStorage.removeItem("look"); } catch (e) {} location.reload(); }
+    else if (m && m[2]) print(set(m[1].toLowerCase(), m[2]));
+    else print('error: try  name = value');
+    try { localStorage.setItem("look", JSON.stringify(saved)); } catch (e) {}
+  };
+})();
+</script>
+</body>
+</html>
